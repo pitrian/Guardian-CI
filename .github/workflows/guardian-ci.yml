@@ -1,0 +1,68 @@
+# Guardian-CI Security Governance Workflow
+name: Guardian-CI Security Scan
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  guardian-ci:
+    runs-on: ubuntu-latest
+    steps:
+      # Checkout code
+      - name: Checkout code
+        uses: actions/checkout@v3
+      
+      # Setup Python
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+      
+      # Install dependencies
+      - name: Install Poetry
+        run: |
+          curl -sSL https://install.python-poetry.org | python3 -
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+      
+      - name: Install dependencies
+        run: |
+          poetry install
+      
+      # Run Guardian-CI analysis
+      - name: Run Guardian-CI
+        run: |
+          poetry run guardian-ci --format sarif --output results.sarif
+      
+      # Upload SARIF results
+      - name: Upload SARIF results
+        uses: github/codeql-action/upload-sarif@v2
+        with:
+          sarif_file: results.sarif
+        if: success() || failure()
+      
+      # Comment on PR with findings
+      - name: Comment on PR
+        uses: actions/github-script@v6
+        if: github.event_name == 'pull_request' && (success() || failure())
+        with:
+          script: |
+            const fs = require('fs');
+            const results = JSON.parse(fs.readFileSync('results.sarif', 'utf8'));
+            const violations = results.runs[0].results || [];
+            
+            if (violations.length > 0) {
+              const comment = `## Guardian-CI Security Scan Results\n\n` +
+                `Found ${violations.length} policy violations.\n\n` +
+                `Please review the findings and address any issues before merging.\n\n` +
+                `Full results are available in the Checks tab.`;
+              
+              github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: comment
+              });
+            }

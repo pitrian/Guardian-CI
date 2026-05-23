@@ -1,0 +1,40 @@
+[tool.poetry]
+name = "guardian-ci"
+version = "0.1.0"
+description = "Automated Security Governance System for Solidity smart contracts"
+authors = ["Your Name <your.email@example.com>"]
+readme = "README.md"
+packages = [{include = "guardian_ci"}]
+
+[tool.poetry.dependencies]
+python = "^3.10"
+slither-analyzer = "^0.10.0"
+click = "^8.1.0"
+pyyaml = "^6.0"
+pydantic = "^2.0.0"
+setuptools = "<68"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^7.0.0"
+pytest-cov = "^4.0.0"
+black = "^23.0.0"
+flake8 = "^6.0.0"
+mypy = "^1.0.0"
+
+[tool.poetry.scripts]
+guardian-ci = "guardian_ci.cli:main"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.black]
+line-length = 88
+target-version = ['py310']
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "--cov=guardian_ci --cov-report=html --cov-report=term"

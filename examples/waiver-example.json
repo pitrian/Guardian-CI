@@ -1,0 +1,20 @@
+{
+  "waivers": [
+    {
+      "id": "GOV-001-2023-001",
+      "rule_id": "GOV-001",
+      "contract": "LegacyContract.sol",
+      "function": "upgrade",
+      "justification": "Required for backward compatibility during migration",
+      "author": "security-team",
+      "created_date": "2023-01-15",
+      "expiry_date": "2023-07-15",
+      "status": "approved"
+    }
+  ],
+  "metadata": {
+    "version": "1.0",
+    "created_by": "Guardian-CI",
+    "created_date": "2023-01-15"
+  }
+}

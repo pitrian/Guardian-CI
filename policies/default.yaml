@@ -1,0 +1,65 @@
+# Default Guardian-CI Policy Configuration
+version: "1.0"
+
+metadata:
+  name: "Default Security Policy"
+  description: "Default policy for Guardian-CI with common security and governance rules"
+  severity_threshold: error
+
+# Security rules - critical vulnerabilities that cannot be waived
+security_rules:
+  - id: "SEC-001"
+    name: "Reentrancy Detection"
+    severity: error
+    type: slither_builtin
+    detector: "reentrancy-eth"
+    description: "Functions using both .send/.transfer and .call/.delegatecall"
+    
+  - id: "SEC-002"
+    name: "Unchecked Transfer"
+    severity: error
+    type: slither_builtin
+    detector: "unchecked-transfer"
+    description: "ERC20 transfer operations without checking return value"
+    
+  - id: "SEC-003"
+    name: "Suicidal Functions"
+    severity: error
+    type: slither_builtin
+    detector: "suicidal"
+    description: "Functions allowing anyone to destruct the contract"
+
+# Governance rules - organizational standards that can be waived with justification
+governance_rules:
+  - id: "GOV-001"
+    name: "Access Control Required"
+    severity: error
+    type: custom_detector
+    detector: "AccessControlDetector"
+    description: "All state-changing functions must have access control modifiers"
+    params:
+      allowed_modifiers: ["onlyOwner", "onlyRole", "accessControl"]
+      
+  - id: "GOV-002"
+    name: "Naming Convention Compliance"
+    severity: warning
+    type: custom_detector
+    detector: "NamingConventionDetector"
+    description: "Contracts and interfaces must follow naming conventions"
+    params:
+      patterns:
+        - "I[A-Z].*"  # interface prefix
+        - "[A-Z][a-zA-Z0-9]*"  # contract CamelCase
+    
+  - id: "GOV-003"
+    name: "Missing Events"
+    severity: warning
+    type: custom_detector
+    detector: "MissingEventsDetector"
+    description: "State-changing functions should emit events"
+
+# Waiver system configuration
+waivers:
+  file: "security-waivers.json"
+  require_justification: true
+  expiry_days: 90
